@@ -1,0 +1,133 @@
+"""Lokale Website mit Live-Reload: python3 dev_server.py"""
+
+import argparse
+import hashlib
+import io
+import json
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parent
+WEBSITE = ROOT / "website"
+DATA = ROOT / "data"
+
+
+def revision():
+    """Auch neue, gelöschte und atomar gespeicherte Dateien erkennen."""
+    digest = hashlib.sha256()
+    for directory in (WEBSITE, DATA):
+        for path in sorted(directory.rglob("*")):
+            try:
+                if path.is_file():
+                    stat = path.stat()
+                    digest.update(
+                        f"{path.relative_to(ROOT)}:{stat.st_mtime_ns}:{stat.st_size}".encode()
+                    )
+            except FileNotFoundError:
+                # Ein Editor kann Dateien während des Speicherns ersetzen.
+                continue
+    return digest.hexdigest()
+
+
+def reload_script(version):
+    return f"""<script>
+(() => {{
+  const version = {json.dumps(version)};
+  async function checkForChanges() {{
+    try {{
+      const response = await fetch('/__dev__/version', {{cache: 'no-store'}});
+      if (response.ok && (await response.json()).version !== version) {{
+        window.location.reload();
+        return;
+      }}
+    }} catch (_) {{
+      // Nach einem Serverneustart automatisch weiterprüfen.
+    }}
+    window.setTimeout(checkForChanges, 500);
+  }}
+  window.setTimeout(checkForChanges, 500);
+}})();
+</script>""".encode()
+
+
+class DevHandler(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        url_path = unquote(urlsplit(path).path).lstrip("/")
+        if url_path == "data" or url_path.startswith("data/"):
+            base, relative = DATA, url_path[4:].lstrip("/")
+        else:
+            base = WEBSITE
+            relative = url_path[8:] if url_path.startswith("website/") else url_path
+        candidate = (base / relative).resolve()
+        if not candidate.is_relative_to(base.resolve()):
+            return str(WEBSITE / "__invalid_path__")
+        return str(candidate)
+
+    def list_directory(self, path):
+        self.send_error(404, "Keine Website-Datei gefunden")
+        return None
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        self.send_header("Pragma", "no-cache")
+        self.send_header("Expires", "0")
+        super().end_headers()
+
+    def send_content(self, content, content_type):
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(content)))
+        self.end_headers()
+        return io.BytesIO(content)
+
+    def send_head(self):
+        if urlsplit(self.path).path == "/__dev__/version":
+            return self.send_content(
+                json.dumps({"version": revision()}).encode(), "application/json"
+            )
+
+        path = Path(self.translate_path(self.path))
+        if path.is_dir():
+            if not urlsplit(self.path).path.endswith("/"):
+                return super().send_head()
+            path = path / "index.html"
+        if path.suffix.lower() in (".html", ".htm") and path.is_file():
+            # Vor dem Lesen messen: Speichern während der Antwort löst Reload aus.
+            script = reload_script(revision())
+            content = path.read_bytes()
+            closing_body = content.lower().rfind(b"</body>")
+            if closing_body >= 0:
+                content = content[:closing_body] + script + content[closing_body:]
+            else:
+                content += script
+            return self.send_content(content, "text/html; charset=utf-8")
+
+        # Auch bereits zuvor gecachte Dateien müssen frisch ausgeliefert werden.
+        if "If-Modified-Since" in self.headers:
+            del self.headers["If-Modified-Since"]
+        return super().send_head()
+
+    def log_request(self, code="-", size="-"):
+        if urlsplit(self.path).path != "/__dev__/version":
+            super().log_request(code, size)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bind", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
+    with ThreadingHTTPServer(
+        (args.bind, args.port), partial(DevHandler, directory=str(WEBSITE))
+    ) as server:
+        print(f"ATLAS: http://{args.bind}:{server.server_port}/ (Live-Reload aktiv)", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main()

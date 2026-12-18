@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ATLAS: Website mit Live-Reload",
+      "type": "process",
+      "command": "python3",
+      "args": ["${workspaceFolder}/dev_server.py"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}

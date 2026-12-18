@@ -1,0 +1,219 @@
+:root {
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --text: #181818;
+  --muted: #6b6b6b;
+  --border: #e5e5e5;
+  --primary: #181818;
+  --radius: 14px;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  justify-content:  center;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  width: min(1120px, calc(100% - 40px));
+  margin: 40px auto;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+
+p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.card {
+  max-width: 420px;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.card h2 {
+  margin-bottom: 8px;
+  font-size: 28px;
+}
+
+.card button {
+  margin-top: 12px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--primary);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    opacity 150ms ease;
+}
+
+.card button:hover {
+  transform: translateY(-2px);
+  opacity: 0.85;
+}
+
+.card button:focus-visible {
+  outline: 3px solid #a9c7ff;
+  outline-offset: 3px;
+}
+
+/* Abstände immer wiederverwenden */
+.section {
+  padding: 80px 0;
+}
+
+.container {
+  width: min(1120px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+/* Für kleinere Bildschirme */
+@media (max-width: 700px) {
+  main,
+  .container {
+    width: calc(100% - 24px);
+  }
+
+  .section {
+    padding: 48px 0;
+  }
+}
+
+.parent {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.div1 {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+}
+
+.div2 {
+  grid-column: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+
+@media (max-width: 700px) {
+  .parent {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .div2 {
+    grid-column: 1;
+  }
+}
+
+.chat {
+  background: #151516;
+}
+
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border-radius: 0px 16px 16px 0px;
+  padding: 20px;
+  background: #222228;
+   
+}
+
+.logo {
+  display: block;
+  width: 140px;
+  height: auto;
+  filter: brightness(0) invert(1)
+          drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+}
+
+.chat-input {
+  display: block;
+  width: min(760px, 100%);
+  min-height: 64px;
+  max-height: 200px;
+  margin-top: auto;
+  margin-inline: auto;
+  padding: 18px 20px;
+  resize: vertical;
+  border: 1.5px solid #3a3a43;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.5));
+  /* fix glow filter show only if i pressed on it */
+  border-radius: 18px;
+  background: #222228;
+  color: #5a5a5f;
+  font: inherit;
+  line-height: 1.5;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.chat-input::placeholder {
+  color: #a1a1aa;
+}
+
+.chat-input:focus-visible {
+  outline: 2px solid #a1a1aa;
+  outline-offset: 2px;
+}
+
+.language-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+  color: #a1a1aa;
+  font-size: 13px;
+}
+
+.language-picker select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #3a3a43;
+  border-radius: 10px;
+  background: #222228;
+  color: #f7f7f8;
+  color-scheme: dark;
+  font: inherit;
+  cursor: pointer;
+}
+
+.language-picker select:focus-visible {
+  outline: 2px solid #a1a1aa;
+  outline-offset: 2px;
+}

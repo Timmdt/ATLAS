@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="design.css">
+    <title>ATLAS</title>
+    <script type="module" src="i18n.js"></script>
+</head>
+<body class="parent chat">
+    <main class="div2">
+        <textarea class="chat-input" rows="1" placeholder="Message to ATLAS" aria-label="Message to ATLAS" data-i18n-placeholder="chat.placeholder" data-i18n-aria-label="chat.inputLabel"></textarea>
+    </main>
+    <aside class="div1 sidebar">
+        <img class="logo" src="../data/website/pictures/atlas-logo.svg" alt="ATLAS">
+        <div class="language-picker">
+            <label for="language-select" data-i18n="language.label">Language</label>
+            <select id="language-select" name="language">
+                <option value="en" lang="en">English</option>
+                <option value="de" lang="de">Deutsch</option>
+            </select>
+        </div>
+    </aside>
+</body>
+</html>
