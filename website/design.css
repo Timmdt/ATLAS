@@ -127,6 +127,7 @@ p {
   display: flex;
   flex-direction: column;
   align-self: stretch;
+  position: relative;
 }
 
 @media (max-width: 700px) {
@@ -144,6 +145,16 @@ p {
   background: #151516;
 }
 
+.chat-heading {
+  position: absolute;
+  left: 0;
+  bottom: calc(45vh + 16px);
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  color: #f7f7f8;
+  font-size: clamp(28px, 4vw, 44px);
+}
 
 .sidebar {
   display: flex;
@@ -160,22 +171,25 @@ p {
   width: 140px;
   height: auto;
   filter: brightness(0) invert(1)
-          drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+          drop-shadow(0 0 1px rgba(255, 255, 255, 0.5));
+}
+
+.chat-input-container {
+  position: relative;
+  display: block;
+  width: min(760px, 100%);
+  margin: 46vh auto 0;
 }
 
 .chat-input {
   display: block;
-  width: min(760px, 100%);
+  width: 100%;
   min-height: 64px;
   max-height: 200px;
-  margin-top: auto;
-  margin-inline: auto;
-  padding: 18px 20px;
-  resize: vertical;
+  padding: 18px 68px 18px 20px;
+  resize: none;
   border: 1.5px solid #3a3a43;
-  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.5));
-  /* fix glow filter show only if i pressed on it */
-  border-radius: 18px;
+  border-radius: 28px;
   background: #222228;
   color: #5a5a5f;
   font: inherit;
@@ -186,6 +200,43 @@ p {
 .chat-input::placeholder {
   color: #a1a1aa;
 }
+
+.chat-send {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 28px;
+  background: #f7f7f8;
+  color: #222228;
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.chat-send:focus-visible {
+  outline: 2px solid #a1a1aa;
+  outline-offset: 2px;
+}
+
+.chat-send:hover {
+  background-color: #e5e5e5;
+  transform: translateY(-2px);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+}
+
+.chat-send:active {
+  transform: scale(0.95);
+}
+
 
 .chat-input:focus-visible {
   outline: 2px solid #a1a1aa;
@@ -216,4 +267,113 @@ p {
 .language-picker select:focus-visible {
   outline: 2px solid #a1a1aa;
   outline-offset: 2px;
+}
+
+.chat-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  width: min(760px, 100%);
+  min-height: 0;
+  max-height: calc(100dvh - 200px);
+  margin: 0 auto 24px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a43 transparent;
+}
+
+.chat-messages:empty {
+  display: none;
+}
+
+.div2.has-messages .chat-input-container {
+  margin-top: auto;
+}
+
+.chat-message-user {
+  flex-shrink: 0;
+  align-self: flex-end;
+  max-width: 85%;
+  margin: 0;
+  padding: 14px 18px;
+  border: 1px solid #3a3a43;
+  border-radius: 20px 20px 6px 20px;
+  background: #222228;
+  color: #f7f7f8;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-message-user.is-arriving {
+  opacity: 0;
+}
+
+.chat-flight-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.chat-message-flight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: center;
+  will-change: transform, width, height;
+}
+
+.chat-message-flight::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(115deg,
+    transparent 40%, rgba(216, 233, 255, 0.12) 50%, transparent 60%);
+  animation: flight-sheen var(--flight-duration) ease-in-out both;
+}
+
+.chat-flight-trail {
+  border: 1px solid rgba(191, 220, 255, 0.45);
+  background: rgba(191, 220, 255, 0.12);
+  filter: blur(2px);
+}
+
+.chat-flight-trail::after {
+  content: none;
+}
+
+.chat-send-ripple {
+  position: absolute;
+  inset: -3px;
+  border: 1px solid rgba(216, 233, 255, 0.7);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+@keyframes flight-sheen {
+  0%, 15% {
+    transform: translateX(-80%);
+  }
+
+  65%, 100% {
+    transform: translateX(80%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-send {
+    transition: none;
+  }
+
+  .chat-send:hover,
+  .chat-send:active {
+    transform: none;
+  }
 }

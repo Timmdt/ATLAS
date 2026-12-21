@@ -6,10 +6,16 @@
     <link rel="stylesheet" type="text/css" href="design.css">
     <title>ATLAS</title>
     <script type="module" src="i18n.js"></script>
+    <script type="module" src="chat.js"></script>
 </head>
 <body class="parent chat">
     <main class="div2">
-        <textarea class="chat-input" rows="1" placeholder="Message to ATLAS" aria-label="Message to ATLAS" data-i18n-placeholder="chat.placeholder" data-i18n-aria-label="chat.inputLabel"></textarea>
+        <h1 class="chat-heading" data-i18n="topChat.placeholder">What would you like ATLAS to do for you?</h1>
+        <div class="chat-messages" role="log" aria-label="Chat messages" data-i18n-aria-label="chat.messagesLabel" aria-relevant="additions text"></div>
+        <form class="chat-input-container">
+            <textarea class="chat-input" rows="1" placeholder="Message to ATLAS" aria-label="Message to ATLAS" data-i18n-placeholder="chat.placeholder" data-i18n-aria-label="chat.inputLabel"></textarea>
+            <button class="chat-send" type="submit" aria-label="Send message" data-i18n-aria-label="chat.sendLabel">↑</button>
+        </form>
     </main>
     <aside class="div1 sidebar">
         <img class="logo" src="../data/website/pictures/atlas-logo.svg" alt="ATLAS">
