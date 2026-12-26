@@ -10,7 +10,7 @@
 </head>
 <body class="parent chat">
     <main class="div2">
-        <h1 class="chat-heading" data-i18n="topChat.placeholder">What would you like ATLAS to do for you?</h1>
+        <h1 class="chat-heading" data-i18n="topChat.placeholder"></h1>
         <div class="chat-messages" role="log" aria-label="Chat messages" data-i18n-aria-label="chat.messagesLabel" aria-relevant="additions text"></div>
         <form class="chat-input-container">
             <textarea class="chat-input" rows="1" placeholder="Message to ATLAS" aria-label="Message to ATLAS" data-i18n-placeholder="chat.placeholder" data-i18n-aria-label="chat.inputLabel"></textarea>
@@ -19,6 +19,13 @@
     </main>
     <aside class="div1 sidebar">
         <img class="logo" src="../data/website/pictures/atlas-logo.svg" alt="ATLAS">
+        <div class="module">
+            <button class="create-chat" type="button" data-i18n="createChat.placeholder">Create new chat</button>
+        </div>
+        <div class="history">
+            <div class="history-name" data-i18n="history-name"></div>
+            <button class="chat-history" type="button"></button>
+        </div>
         <div class="language-picker">
             <label for="language-select" data-i18n="language.label">Language</label>
             <select id="language-select" name="language">

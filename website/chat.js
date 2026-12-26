@@ -5,7 +5,7 @@ const input = document.querySelector(".chat-input");
 const messages = document.querySelector(".chat-messages");
 const sendButton = document.querySelector(".chat-send");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const motionDuration = { flight: 1350, layout: 850, button: 560, landing: 400 };
+const motionDuration = { flight: 850, layout: 850, button: 560, landing: 400 };
 const feedbackAnimations = new Set();
 let activeFlight = null;
 
@@ -208,6 +208,10 @@ form.addEventListener("submit", (event) => {
   const formSource = form.getBoundingClientRect();
   finishMotion();
   const firstMessage = !chat.classList.contains("has-messages");
+  if (firstMessage) {
+    // Keep the welcome heading in place while the composer moves down.
+    heading.style.top = `${heading.offsetTop}px`;
+  }
   const message = document.createElement("p");
   message.className = "chat-message-user";
   message.textContent = text;

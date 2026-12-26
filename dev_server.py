@@ -1,17 +1,39 @@
-"""Lokale Website mit Live-Reload: python3 dev_server.py"""
+"""Website im lokalen Netzwerk mit Live-Reload: python3 dev_server.py"""
 
 import argparse
 import hashlib
 import io
 import json
+import socket
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 WEBSITE = ROOT / "website"
 DATA = ROOT / "data"
+
+
+def network_addresses():
+    """IPv4-Adressen für andere Geräte im lokalen Netzwerk ermitteln."""
+    addresses = set()
+    try:
+        addresses.update(socket.gethostbyname_ex(socket.gethostname())[2])
+    except OSError:
+        pass
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            # Nur die lokale Route abfragen; es werden keine Daten gesendet.
+            probe.connect(("192.0.2.1", 1))
+            addresses.add(probe.getsockname()[0])
+    except OSError:
+        pass
+    return sorted(
+        address for address in addresses
+        if not ip_address(address).is_loopback and not ip_address(address).is_unspecified
+    )
 
 
 def revision():
@@ -116,13 +138,31 @@ class DevHandler(SimpleHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bind", default="127.0.0.1")
+    parser.add_argument(
+        "--bind", default="0.0.0.0",
+        help="Lauschadresse (Standard: 0.0.0.0 für das lokale Netzwerk)",
+    )
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     with ThreadingHTTPServer(
         (args.bind, args.port), partial(DevHandler, directory=str(WEBSITE))
     ) as server:
-        print(f"ATLAS: http://{args.bind}:{server.server_port}/ (Live-Reload aktiv)", flush=True)
+        port = server.server_port
+        print("ATLAS – Live-Reload aktiv", flush=True)
+        if args.bind == "0.0.0.0":
+            print(f"Auf diesem Computer: http://127.0.0.1:{port}/", flush=True)
+            addresses = network_addresses()
+            for address in addresses:
+                print(f"Auf dem anderen PC:  http://{address}:{port}/", flush=True)
+            if not addresses:
+                print(
+                    f"Auf dem anderen PC: http://<IP dieses Computers>:{port}/ "
+                    "(IP-Adresse in den Netzwerkeinstellungen nachsehen)",
+                    flush=True,
+                )
+        else:
+            print(f"Adresse: http://{args.bind}:{port}/", flush=True)
+        print("Änderungen speichern → Browser lädt automatisch neu. Ende: Ctrl+C.", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
