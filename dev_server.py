@@ -11,6 +11,8 @@ from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from core.main import handle_chat
+
 ROOT = Path(__file__).resolve().parent
 WEBSITE = ROOT / "website"
 DATA = ROOT / "data"
@@ -134,6 +136,29 @@ class DevHandler(SimpleHTTPRequestHandler):
     def log_request(self, code="-", size="-"):
         if urlsplit(self.path).path != "/__dev__/version":
             super().log_request(code, size)
+
+    def do_POST(self):
+        if self.path != "/api/chat":
+            self.send_error(404)
+            return
+
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            data = json.loads(self.rfile.read(length))
+            message = data["message"]
+            if not isinstance(message, str) or not message.strip():
+                raise ValueError()
+        except (ValueError, KeyError, TypeError):
+            self.send_error(400, "Ungueltige Chatnachricht")
+            return
+
+        result = handle_chat(message)
+        response = json.dumps(result).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(response)))
+        self.end_headers()
+        self.wfile.write(response)
 
 
 def main():

@@ -199,7 +199,7 @@ input.addEventListener("keydown", (event) => {
   if (!event.repeat) form.requestSubmit(sendButton);
 });
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const text = input.value.trim();
   if (!text) return;
@@ -226,6 +226,18 @@ form.addEventListener("submit", (event) => {
   animateMessage(message, source);
   if (firstMessage) animateLayout(formSource);
   animateButton();
+
+  try {
+  const response = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: text }),
+  });
+
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+} catch (error) {
+  console.error("Nachricht konnte nicht gesendet werden:", error);
+}
 });
 
 window.addEventListener("resize", finishMotion);

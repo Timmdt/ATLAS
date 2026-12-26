@@ -1,6 +1,5 @@
-import tkinter as tk
 
 
-window = tk.Tk()
-window.title("ATLAS")
-window.mainloop()
+def handle_chat(message):
+    print("chatnaricht:", message)
+    return {"received:": True}
