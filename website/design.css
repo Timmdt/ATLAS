@@ -486,3 +486,26 @@ p {
     transform: none;
   }
 }
+.worker-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #a1a1aa;
+}
+
+.worker-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #71717a;
+    transition: background 0.3s ease;
+}
+
+.worker-status.online .worker-dot {
+    background: #22c55e;
+}
+
+.worker-status.offline .worker-dot {
+    background: #ef4444;
+}

@@ -258,3 +258,26 @@ window.visualViewport?.addEventListener("resize", () => {
 reducedMotion.addEventListener("change", () => {
   if (reducedMotion.matches) finishMotion();
 });
+
+async function updateWorkerStatus() {
+    const status = document.getElementById("worker-status");
+    const text = document.getElementById("worker-status-text");
+
+    try {
+        const response = await fetch("/api/worker/status", {
+            cache: "no-store"
+        });
+        if (!response.ok) throw new Error("Status nicht verfügbar");
+
+        const data = await response.json();
+        status.classList.toggle("online", data.online);
+        status.classList.toggle("offline", !data.online);
+        text.textContent = data.online ? "AI Online" : "AI Offline";
+    } catch (error) {
+        status.classList.remove("online", "offline");
+        text.textContent = "Verbindung unterbrochen";
+    }
+}
+
+updateWorkerStatus();
+setInterval(updateWorkerStatus, 5000);
