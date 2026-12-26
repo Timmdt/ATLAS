@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from core.main import handle_chat
+from core.worker_registry import heartbeat, is_online
 
 ROOT = Path(__file__).resolve().parent
 WEBSITE = ROOT / "website"
@@ -107,6 +108,13 @@ class DevHandler(SimpleHTTPRequestHandler):
         return io.BytesIO(content)
 
     def send_head(self):
+
+        if self.path == "/api/worker/status":
+            return self.send_content(
+                json.dumps({"online": is_online()}).encode(),
+                "application/json"
+            )
+
         if urlsplit(self.path).path == "/__dev__/version":
             return self.send_content(
                 json.dumps({"version": revision()}).encode(), "application/json"
@@ -138,6 +146,12 @@ class DevHandler(SimpleHTTPRequestHandler):
             super().log_request(code, size)
 
     def do_POST(self):
+        if self.path == "/api/worker/heartbeat":
+            heartbeat()
+            self.send_response(204)
+            self.end_headers()
+            return
+
         if self.path != "/api/chat":
             self.send_error(404)
             return
